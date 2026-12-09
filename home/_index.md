@@ -48,7 +48,7 @@ bun add @sayedhfatimi/convex-access
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="ca-section-lead">One client, built with <code>defineAccess</code> from the policy you write in code. No check takes a user id: the caller comes from <code>ctx.auth</code> through your sign-in adapter, and anything your policy doesn't allow is denied.</p>
+<p class="ca-section-lead">One client, built with <code>defineAccess</code> from the policy you write in code. No check takes a user id: the caller comes from <code>ctx.auth</code> through your sign-in adapter (or, for API keys and workers, from a credential your server verified), and anything your policy doesn't allow is denied.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
@@ -68,7 +68,7 @@ What it does
   >}}
   {{< hextra/feature-card
     title="Time-limited grants"
-    subtitle="A role in a scope for a while, with a reason and an expiry: support access and break-glass. Opening, closing, expiring and first use are audited, and each grant kind sets what the owner sees."
+    subtitle="A role in a scope for a while, with a reason and an expiry: support access and break-glass. Opening, closing and expiry are audited, and each grant kind sets what the owner sees."
     link="/grants/"
   >}}
   {{< hextra/feature-card
@@ -101,7 +101,7 @@ A customer opens support access for a named member of your staff by invitation, 
 Your support staff read every org's members and projects without joining any of them. Reach is off unless a staff role declares it, permission by permission, and a change made through it is audited as staff.
   {{< /use-case >}}
   {{< use-case title="Team invitations" link="/invitations/" >}}
-Invite by email, and only a signed-in caller with that verified email can accept. Or hand out a short-lived invite link, or, with a hook, let anyone with a verified email at a domain join.
+Invite by email, bound to the invitee's verified email address. Or hand out a short-lived invite link, or, with a hook, let anyone with a verified email at a domain join.
   {{< /use-case >}}
   {{< use-case title="Ownership transfer with step-up" link="/ownership/" >}}
 Each scope of an owned kind has exactly one owner, who can't leave or be removed. Ownership moves only by transfer to another member, and `freshWithin` refuses it unless the owner signed in or re-verified recently, where your provider supplies that time.

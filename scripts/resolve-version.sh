@@ -2,7 +2,8 @@
 # Prints the tag production builds from: v<version> of npm's `latest` for @sayedhfatimi/convex-access,
 # after checking that convex-access has that tag. The build then fetches refs/tags/v<version>.
 # Exits 3, with "not on npm yet" on stderr and nothing on stdout, when the package isn't published:
-#   - the registry answers HTTP 404 for it;
+#   - the registry answers HTTP 404 for it and convex-access has no v* tag yet (after a release a
+#     404 is an error: exit 1);
 #   - `latest` is 0.0.0-stage, the holding version a new package carries between
 #     `npm stage publish` and its approval.
 #   ci.yml then builds convex-access main instead; deploy.yml deploys nothing.
@@ -30,6 +31,17 @@ fi
 case "$status" in
   2?? | 000) ;;
   404)
+    # Only before the first release: once convex-access has a v* tag, a 404 (a typo in the URL, an
+    # unpublish, a rename) is an error, never a quiet green skip. A package being released already
+    # exists (0.0.0-stage), so the release window answers 200, not 404.
+    if ! released=$(git ls-remote --tags "$CA_REPO" 'refs/tags/v*'); then
+      echo "error: the npm registry answered 404 ($NPM_LATEST_URL) and the tags of $CA_REPO can't be listed" >&2
+      exit 1
+    fi
+    if [ -n "$released" ]; then
+      echo "error: the npm registry answered 404 ($NPM_LATEST_URL), but $CA_REPO has release tags" >&2
+      exit 1
+    fi
     echo "not on npm yet: the registry has no @sayedhfatimi/convex-access ($NPM_LATEST_URL answered 404)" >&2
     exit 3
     ;;
