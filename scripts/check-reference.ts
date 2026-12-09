@@ -190,7 +190,8 @@ if (import.meta.main) {
     process.exit(2);
   }
   const problems = checkReference(root);
-  // --skip-if-none (previews of refs older than convex-access 0.1.10): no reference to check
+  // --skip-if-none (previews of a ref without reference pages, such as a docs-less branch): no
+  // reference to check
   if (skipIfNone && problems.length === 1 && problems[0] === NO_PAGES) {
     console.log(`${NO_PAGES}: check skipped`);
     process.exit(0);

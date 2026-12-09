@@ -1,26 +1,52 @@
 #!/usr/bin/env bash
 # Prints the tag production builds from: v<version> of npm's `latest` for @sayedhfatimi/convex-access,
 # after checking that convex-access has that tag. The build then fetches refs/tags/v<version>.
-# Exits non-zero, with a message on stderr and nothing on stdout, when:
-#   - the registry can't be read, or its answer has no usable version ("registry" in the message);
+# Exits 3, with "not on npm yet" on stderr and nothing on stdout, when the package isn't published:
+#   - the registry answers HTTP 404 for it;
+#   - `latest` is 0.0.0-stage, the holding version a new package carries between
+#     `npm stage publish` and its approval.
+#   ci.yml then builds convex-access main instead; deploy.yml deploys nothing.
+# Exits 1, with a message on stderr and nothing on stdout, when:
+#   - the registry can't be read, answers any other non-2xx status, or its answer has no usable
+#     version ("registry" in the message);
 #   - convex-access has no tag v<version>, or its tags can't be listed ("no tag" in the message).
 # Production never falls back to another ref.
 #   CA_REPO          where to look for the tag (default: GitHub; a local path works)
-#   NPM_LATEST_URL   the registry document to read (default: npm's `latest` for the package)
+#   NPM_LATEST_URL   the registry document to read (default: npm's `latest` for the package; a
+#                    file:// URL works, read as a 2xx answer)
 set -euo pipefail
 CA_REPO="${CA_REPO:-https://github.com/sayedhfatimi/convex-access.git}"
 NPM_LATEST_URL="${NPM_LATEST_URL:-https://registry.npmjs.org/@sayedhfatimi%2fconvex-access/latest}"
 export GIT_TERMINAL_PROMPT=0 # a missing GitHub repo asks for credentials; fail instead
 
-if ! doc=$(curl -fsS --retry 3 --max-time 30 "$NPM_LATEST_URL"); then
+# No -f: the status is read, so a 404 (not published) is told apart from a network failure or a
+# 5xx. curl reports 000 for a file:// document.
+body=$(mktemp)
+trap 'rm -f "$body"' EXIT
+if ! status=$(curl -sS --retry 3 --max-time 30 -o "$body" -w '%{http_code}' "$NPM_LATEST_URL"); then
   echo "error: could not read the npm registry ($NPM_LATEST_URL)" >&2
   exit 1
 fi
-version=$(jq -r '.version // empty' <<<"$doc" 2>/dev/null || true)
+case "$status" in
+  2?? | 000) ;;
+  404)
+    echo "not on npm yet: the registry has no @sayedhfatimi/convex-access ($NPM_LATEST_URL answered 404)" >&2
+    exit 3
+    ;;
+  *)
+    echo "error: the npm registry answered HTTP ${status:0:3} ($NPM_LATEST_URL)" >&2
+    exit 1
+    ;;
+esac
+version=$(jq -r '.version // empty' "$body" 2>/dev/null || true)
 # semver: major.minor.patch with an optional prerelease; anything else is not a tag we build
 if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
   echo "error: the npm registry's answer has no usable version ($NPM_LATEST_URL): '${version:0:80}'" >&2
   exit 1
+fi
+if [ "$version" = 0.0.0-stage ]; then
+  echo "not on npm yet: npm latest is the holding version 0.0.0-stage, awaiting approval ($NPM_LATEST_URL)" >&2
+  exit 3
 fi
 
 tag="v$version"

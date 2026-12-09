@@ -1,7 +1,9 @@
 # Builds the site from any convex-access branch or tag and uploads it as a Worker version with the
 # preview alias "docs", served at PREVIEW_URL (a workers.dev Version URL). It never runs
-# `wrangler deploy`, so the live site is untouched. `versions upload` needs the Worker to exist:
-# deploy.yml must have run once first.
+# `wrangler deploy`, so the live site is untouched. `versions upload` needs the Worker to exist
+# first: deploy.yml can't create it before convex-access is on npm, so before 0.1.0 it is created
+# once by hand (`wrangler deploy` from a local build of main), with no domain attached and
+# workers_dev off, so nothing is public.
 # The build is told its address (PREVIEW_BASE_URL), so canonical and link-preview URLs, llms.txt
 # and the "Copy page" markdown fetches stay on the preview, and every response carries
 # `X-Robots-Tag: noindex`. No analytics beacon: previews stay out of the site's numbers.
@@ -11,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: convex-access branch or tag to build (for example docs/site-content or v0.1.8)
+        description: convex-access branch or tag to build (for example main or v0.1.0)
         required: true
         type: string
 
@@ -68,14 +70,15 @@ jobs:
       - name: Check links
         run: bun scripts/check-links.ts public
 
-      # A ref older than convex-access 0.1.10 has no API reference: --skip-if-none passes it with
-      # one line, and the job summary says the check was skipped. CI and deploy stay strict.
+      # A ref without reference pages (a docs-less branch, say) has no API reference to check:
+      # --skip-if-none passes it with one line, and the job summary says the check was skipped.
+      # CI and deploy stay strict.
       - name: Check the API reference layout
         run: |
           set -o pipefail
           bun scripts/check-reference.ts --skip-if-none public | tee "$RUNNER_TEMP/reference-layout.txt"
           if grep -qx "no reference pages: check skipped" "$RUNNER_TEMP/reference-layout.txt"; then
-            echo "- No API reference at \`$REF\` (convex-access before 0.1.10): the reference layout check was skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "- No API reference pages at \`$REF\`: the reference layout check was skipped." >> "$GITHUB_STEP_SUMMARY"
             echo "::notice::no API reference at this ref; the reference layout check was skipped"
           fi
 
@@ -101,7 +104,7 @@ jobs:
             echo "- convex-access commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$alias_url" ]; then
-            echo "::error::wrangler reported no preview alias URL (are preview_urls on, and has deploy.yml run once?)"
+            echo "::error::wrangler reported no preview alias URL (are preview_urls on, and does the Worker exist?)"
             exit 1
           fi
           # the build's links point at PREVIEW_URL; a different alias address would break them

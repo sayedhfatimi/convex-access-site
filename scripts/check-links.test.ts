@@ -1157,6 +1157,41 @@ describe("resolve-version", () => {
     };
   }
 
+  /**
+   * Runs resolve-version.sh against an in-process registry that answers `status` with `body`.
+   * Async: Bun.spawnSync would block the event loop the server answers on.
+   */
+  async function resolveHttp(status: number, body: string, repo: string) {
+    const server = Bun.serve({
+      port: 0,
+      hostname: "127.0.0.1",
+      fetch: () =>
+        new Response(body, {
+          status,
+          headers: { "Content-Type": "application/json" },
+        }),
+    });
+    try {
+      const proc = Bun.spawn([join(root, "scripts/resolve-version.sh")], {
+        env: {
+          ...process.env,
+          NPM_LATEST_URL: `http://127.0.0.1:${server.port}/@sayedhfatimi%2fconvex-access/latest`,
+          CA_REPO: repo,
+        },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const [code, stdout, stderr] = await Promise.all([
+        proc.exited,
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+      ]);
+      return { code, stdout, stderr };
+    } finally {
+      server.stop(true);
+    }
+  }
+
   const tagged = () => {
     const repo = fixtureRepo({}, "1.2.3");
     git(repo, "tag", "-a", "v1.2.3", "-m", "v1.2.3");
@@ -1177,7 +1212,7 @@ describe("resolve-version", () => {
     branchWith(repo, "v1.2.3", { "x.txt": "x\n" });
     git(repo, "tag", "-a", "old/v1.2.3", "-m", "x");
     const { code, stdout, stderr } = resolve(`{"version":"1.2.3"}`, repo);
-    expect(code).not.toBe(0);
+    expect(code).toBe(1);
     expect(stdout).toBe("");
     expect(stderr).toContain("no tag v1.2.3");
   });
@@ -1187,7 +1222,7 @@ describe("resolve-version", () => {
       `{"version":"1.2.3"}`,
       "/nonexistent/repo",
     );
-    expect(code).not.toBe(0);
+    expect(code).toBe(1);
     expect(stderr).toContain("no tag v1.2.3");
   });
 
@@ -1200,9 +1235,58 @@ describe("resolve-version", () => {
       `{"version":"1.2.3; rm -rf /"}`,
     ]) {
       const { code, stdout, stderr } = resolve(doc, repo);
-      expect(code).not.toBe(0);
+      expect(code).toBe(1);
       expect(stdout).toBe("");
       expect(stderr).toContain("registry");
     }
   });
+
+  test("prints v<version> when the registry answers 200 over HTTP", async () => {
+    const { code, stdout } = await resolveHttp(
+      200,
+      `{"name":"@sayedhfatimi/convex-access","version":"1.2.3"}`,
+      tagged(),
+    );
+    expect(code).toBe(0);
+    expect(stdout).toBe("v1.2.3\n");
+  });
+
+  test("exits 3 'not on npm yet' when the registry answers 404", async () => {
+    const { code, stdout, stderr } = await resolveHttp(
+      404,
+      `"Not Found"`,
+      tagged(),
+    );
+    expect(code).toBe(3);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("not on npm yet");
+  });
+
+  test("exits 3 when latest is the 0.0.0-stage holding version", () => {
+    const repo = fixtureRepo({}, "0.0.0-stage");
+    git(repo, "tag", "-a", "v0.0.0-stage", "-m", "x"); // even with a tag of that name
+    const { code, stdout, stderr } = resolve(
+      `{"name":"@sayedhfatimi/convex-access","version":"0.0.0-stage"}`,
+      repo,
+    );
+    expect(code).toBe(3);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("not on npm yet");
+  });
+
+  test(
+    "exits 1 'registry' on a 500",
+    async () => {
+      const { code, stdout, stderr } = await resolveHttp(
+        500,
+        `{"version":"1.2.3"}`,
+        tagged(),
+      );
+      expect(code).toBe(1);
+      expect(stdout).toBe("");
+      expect(stderr).toContain("registry");
+      expect(stderr).not.toContain("not on npm yet");
+    },
+    { timeout: 30_000 }, // curl retries a 5xx (--retry 3) before giving up
+  );
 });

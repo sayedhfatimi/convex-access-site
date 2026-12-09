@@ -12,7 +12,7 @@
 #   PREVIEW_BASE_URL  only for preview builds: the address the preview is served at. It becomes
 #            Hugo's baseURL (canonical and link-preview URLs, llms.txt, the markdown copies), and
 #            public/_headers gets an `X-Robots-Tag: noindex` rule for every path.
-# Always writes public/version.txt: the version in package.json at the ref, bare (0.1.8).
+# Always writes public/version.txt: the version in package.json at the ref, bare (0.1.0).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${CA_REF:?set CA_REF to refs/tags/v<version>, or a convex-access branch or tag}"
