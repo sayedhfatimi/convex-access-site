@@ -1,13 +1,13 @@
 {{- /*
-A homepage card for one thing you can build: the title links to its guide, and the text (markdown)
+A homepage card for one thing you can build: the title links to its page, and the text (markdown)
 may hold links of its own, which Hextra's feature-card can't (the whole card is one <a>).
 
 @param {string} title  the card's title
-@param {string} link   a site path (`/guides/support-desk/`, `#fragment` allowed) or a URL; required.
-                       The title always links it, even when the page isn't built, so a missing guide
+@param {string} link   a site path (`/grants/`, `#fragment` allowed) or a URL; required.
+                       The title always links it, even when the page isn't built, so a missing page
                        fails check-links instead of silently dropping the link.
 
-@example {{< use-case title="Support desk" link="/guides/support-desk/" >}}Mail becomes tickets.{{< /use-case >}}
+@example {{< use-case title="Support access" link="/grants/" >}}Staff borrow a role for a while.{{< /use-case >}}
 */ -}}
 {{- $href := .Get "link" -}}
 {{- if not $href -}}

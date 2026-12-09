@@ -672,6 +672,31 @@ describe("reference layout", () => {
     expect(docs).toContain(`href="/providers/moving-between-providers/"`);
   });
 
+  test("the real homepage and llms.txt: every link resolves, no demo, no guides (pinned convex-access commit)", () => {
+    const links = checkLinks(join(built.site, "public"));
+    expect(links.out).toStartWith("ok:");
+    expect(links.code).toBe(0);
+
+    // S3: no demo button or link until the demo exists, and convex-access has no guides
+    const home = pub("index.html");
+    expect(home).not.toContain("demo.");
+    expect(home).not.toMatch(/href="[^"]*\/guides\//);
+    expect(home).toContain(`<a href="/grants/">`);
+
+    // the agent block names this package and an example markdown copy that is built
+    const llms = pub("llms.txt");
+    expect(llms).toContain("`@sayedhfatimi/convex-access`");
+    expect(llms).toContain("`defineAccess`");
+    expect(llms).toContain(
+      "https://convex-access.dev/reference/checks/index.md",
+    );
+    expect(
+      existsSync(join(built.site, "public/reference/checks/index.md")),
+    ).toBe(true);
+    expect(llms).not.toContain("Email");
+    expect(llms).not.toContain("guides");
+  });
+
   test(
     "a decimal default stays whole; an unclosed paren never makes a row",
     () => {
