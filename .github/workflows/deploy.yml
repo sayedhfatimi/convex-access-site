@@ -1,12 +1,12 @@
-# Builds the site from the convex-email tag v<npm latest> and deploys it to the Worker
+# Builds the site from the convex-access tag v<npm latest> and deploys it to the Worker
 # (wrangler.jsonc). Production builds only from that tag: when npm can't be read, or the tag doesn't
 # exist, the run fails and the live site stays as it is. Started by:
 #   - schedule, every 15 minutes: deploys only when the repository variable AUTO_DEPLOY is 'true'
-#     and https://convex-email.dev/version.txt isn't already the npm version (anything else there,
+#     and https://convex-access.dev/version.txt isn't already the npm version (anything else there,
 #     the demo's HTML or a 404 before cutover, means "deploy");
 #   - pushes to main (theme, template and script changes) and workflow_dispatch: always deploy.
 # Secrets: CLOUDFLARE_API_TOKEN, CF_BEACON_TOKEN. Variables: CLOUDFLARE_ACCOUNT_ID, AUTO_DEPLOY.
-# AUTO_DEPLOY stays unset until convex-email.dev serves this Worker: before that the apex never
+# AUTO_DEPLOY stays unset until convex-access.dev serves this Worker: before that the apex never
 # returns the new version.txt, so every scheduled run would redeploy. GitHub disables scheduled
 # workflows in a public repo after 60 days without repository activity; re-enable it in Actions.
 name: deploy
@@ -76,10 +76,10 @@ jobs:
           if [ "$EVENT" = schedule ]; then
             # version.txt holds the bare version (0.1.8). A failed fetch, a 404 or someone else's
             # page all read as "not this version", so they deploy.
-            live=$(curl -fsS --max-time 20 https://convex-email.dev/version.txt 2>/dev/null | head -c 64 | tr -d '[:space:]' || true)
+            live=$(curl -fsS --max-time 20 https://convex-access.dev/version.txt 2>/dev/null | head -c 64 | tr -d '[:space:]' || true)
             if [ "$live" = "$VERSION" ]; then
               deploy=false
-              echo "### Skipped: convex-email.dev already serves $VERSION" >> "$GITHUB_STEP_SUMMARY"
+              echo "### Skipped: convex-access.dev already serves $VERSION" >> "$GITHUB_STEP_SUMMARY"
             fi
             echo "live version.txt: '${live:0:32}'; npm latest: $VERSION"
           fi
@@ -94,7 +94,7 @@ jobs:
     # deploy. cancel-in-progress false: a running deploy is never cancelled. preview.yml has its own
     # group, so a preview never replaces a pending deploy either.
     concurrency:
-      group: convex-email-site-deploy
+      group: convex-access-site-deploy
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -135,7 +135,7 @@ jobs:
       - name: Build from the tag
         env:
           HUGO_CF_BEACON_TOKEN: ${{ secrets.CF_BEACON_TOKEN }}
-        run: CE_REF="refs/tags/$TAG" scripts/build.sh
+        run: CA_REF="refs/tags/$TAG" scripts/build.sh
 
       # build.sh writes public/version.txt from package.json at the tag; the check job compares the
       # live copy with the npm version, so the two must be the same string.
@@ -166,7 +166,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           SITE_SHA: ${{ github.sha }}
-        run: bunx wrangler deploy --message "convex-email $TAG · site ${SITE_SHA:0:7}" --tag "$TAG"
+        run: bunx wrangler deploy --message "convex-access $TAG · site ${SITE_SHA:0:7}" --tag "$TAG"
 
       - name: Summary
         env:
@@ -175,8 +175,8 @@ jobs:
         run: |
           commit=$(jq -r .commit data/build.json)
           {
-            echo "### Deployed convex-email $TAG"
-            echo "convex-email commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`, $(find public -name index.html | wc -l) pages."
+            echo "### Deployed convex-access $TAG"
+            echo "convex-access commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`, $(find public -name index.html | wc -l) pages."
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$LAYOUT_OUTCOME" = failure ]; then
             {

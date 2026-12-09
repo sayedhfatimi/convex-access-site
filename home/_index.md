@@ -1,13 +1,13 @@
 ---
-title: "convex-email: Email for Convex, both ways"
+title: "convex-access: Email for Convex, both ways"
 description: "Send and receive email in Convex, on Resend or Amazon SES. Build inboxes, support desks and reply-by-email into your app, with every message, delivery event, suppression and thread stored in your deployment."
 layout: hextra-home
 toc: false
 ---
 
-<div class="ce-home">
+<div class="ca-home">
 
-<div class="ce-hero">
+<div class="ca-hero">
 
 {{< hextra/hero-badge link="/verified-live/" >}}
 Released and tested live on Resend and Amazon SES&nbsp;→
@@ -17,7 +17,7 @@ Released and tested live on Resend and Amazon SES&nbsp;→
 Email for Convex, both ways.
 {{< /hextra/hero-headline >}}
 
-<div class="ce-hero-lead">
+<div class="ca-hero-lead">
 
 {{< hextra/hero-subtitle >}}
 Send **and receive** email in Convex, on Resend or Amazon SES. Build inboxes, support desks and reply-by-email into your app, with every message, delivery event, suppression and thread stored in your deployment.
@@ -25,30 +25,30 @@ Send **and receive** email in Convex, on Resend or Amazon SES. Build inboxes, su
 
 </div>
 
-<div class="ce-install">
+<div class="ca-install">
 
 ```sh
-bun add @sayedhfatimi/convex-email
+bun add @sayedhfatimi/convex-access
 ```
 
 </div>
 
-<div class="ce-ctas">
+<div class="ca-ctas">
 
 {{< hextra/hero-button text="Get started" link="/get-started/" >}}
-{{< hextra/hero-button text="Live demo" link="https://demo.convex-email.dev" >}}
+{{< hextra/hero-button text="Live demo" link="https://demo.convex-access.dev" >}}
 
 </div>
 
 </div>
 
-<div class="ce-section">
+<div class="ca-section">
 
 {{< hextra/hero-section >}}
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="ce-section-lead">One client class, <code>Email</code>, for mail in and mail out. Your app supplies the provider credentials from a callback, per use; the component uses them in memory and never stores them.</p>
+<p class="ca-section-lead">One client class, <code>Email</code>, for mail in and mail out. Your app supplies the provider credentials from a callback, per use; the component uses them in memory and never stores them.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
@@ -85,13 +85,13 @@ What it does
 
 </div>
 
-<div class="ce-section">
+<div class="ca-section">
 
 {{< hextra/hero-section >}}
 What you can build
 {{< /hextra/hero-section >}}
 
-<p class="ce-section-lead">Walkthroughs with type-checked code. Who may read, answer or receive what stays in your app's own tables; the component moves the mail.</p>
+<p class="ca-section-lead">Walkthroughs with type-checked code. Who may read, answer or receive what stays in your app's own tables; the component moves the mail.</p>
 
 {{< hextra/feature-grid >}}
   {{< use-case title="Support desk" link="/guides/support-desk/" >}}
@@ -116,7 +116,7 @@ Every message keeps its delivery events. `cleanup` frees stored bodies and keeps
 
 </div>
 
-<div class="ce-docs-cta">
+<div class="ca-docs-cta">
 
 {{< hextra/hero-section heading="h3" >}}
 Read the docs
