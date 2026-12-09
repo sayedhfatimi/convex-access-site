@@ -27,7 +27,13 @@ const PATTERNS: [string, RegExp][] = [
 ];
 
 /** hits that are meant to stay: [file, a substring of the line]. Keep it short and explicit. */
-const ALLOWED: [string, string][] = [];
+const ALLOWED: [string, string][] = [
+  // the README says which commit of the model site this one mirrors
+  [
+    "README.md",
+    `This site mirrors [${OLD}-site](https://github.com/sayedhfatimi/${OLD}-site) at \`a987cc9\``,
+  ],
+];
 
 function trackedFiles(): string[] {
   const out = Bun.spawnSync(["git", "ls-files", "-z"], { cwd: root });
