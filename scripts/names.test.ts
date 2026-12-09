@@ -21,6 +21,8 @@ const PATTERNS: [string, RegExp][] = [
     new RegExp(`\\b${PREFIX.toUpperCase()}_(REF|REPO)\\b`),
   ],
   [`a ${PREFIX}- class`, new RegExp(`\\b${PREFIX}-[a-z]`)],
+  // after a regex escape (`\b` then the prefix) there is no word boundary before the prefix
+  [`a ${PREFIX}- class after \\b`, new RegExp(`\\\\b${PREFIX}-`)],
   [`--${PREFIX}- property`, new RegExp(`--${PREFIX}-`)],
 ];
 

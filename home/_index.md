@@ -1,6 +1,6 @@
 ---
-title: "convex-access: Email for Convex, both ways"
-description: "Send and receive email in Convex, on Resend or Amazon SES. Build inboxes, support desks and reply-by-email into your app, with every message, delivery event, suppression and thread stored in your deployment."
+title: "convex-access: Access for Convex, any sign-in"
+description: "Roles, memberships, invitations, time-limited grants and an audit trail for Convex, stored in your deployment, with any sign-in provider. Swap the provider, keep the user ids, and every role, membership and grant keeps working."
 layout: hextra-home
 toc: false
 ---
@@ -9,18 +9,18 @@ toc: false
 
 <div class="ca-hero">
 
-{{< hextra/hero-badge link="/verified-live/" >}}
-Released and tested live on Resend and Amazon SES&nbsp;→
+{{< hextra/hero-badge link="/providers/" >}}
+Adapters for Clerk, WorkOS and Convex Auth&nbsp;→
 {{< /hextra/hero-badge >}}
 
 {{< hextra/hero-headline >}}
-Email for Convex, both ways.
+Access for Convex, any sign-in.
 {{< /hextra/hero-headline >}}
 
 <div class="ca-hero-lead">
 
 {{< hextra/hero-subtitle >}}
-Send **and receive** email in Convex, on Resend or Amazon SES. Build inboxes, support desks and reply-by-email into your app, with every message, delivery event, suppression and thread stored in your deployment.
+Roles, memberships, invitations, time-limited grants and an audit trail for Convex, stored in your deployment, with **any sign-in provider**. Swap the provider, keep the user ids, and every role, membership and grant keeps working.
 {{< /hextra/hero-subtitle >}}
 
 </div>
@@ -36,7 +36,7 @@ bun add @sayedhfatimi/convex-access
 <div class="ca-ctas">
 
 {{< hextra/hero-button text="Get started" link="/get-started/" >}}
-{{< hextra/hero-button text="Live demo" link="https://demo.convex-access.dev" >}}
+{{< hextra/hero-button text="API reference" link="/reference/" >}}
 
 </div>
 
@@ -48,38 +48,38 @@ bun add @sayedhfatimi/convex-access
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="ca-section-lead">One client class, <code>Email</code>, for mail in and mail out. Your app supplies the provider credentials from a callback, per use; the component uses them in memory and never stores them.</p>
+<p class="ca-section-lead">One client, built with <code>defineAccess</code> from the policy you write in code. No check takes a user id: the caller comes from <code>ctx.auth</code> through your sign-in adapter, and anything your policy doesn't allow is denied.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
-    title="Inbound and outbound"
-    subtitle="Received mail is parsed, its HTML cleaned, with SPF, DKIM and DMARC verdicts, and handed to your `onInbound` mutation. `mail.send` returns an id at once and delivers in the background, with retries."
-    link="/inbound/"
+    title="Scopes and ranked roles"
+    subtitle="An org, a team, a project or the whole app: each is a scope, with ranked roles. A member holds one role per scope, and the ceiling caps which roles they may give."
+    link="/scopes-and-roles/"
   >}}
   {{< hextra/feature-card
-    title="Resend and Amazon SES"
-    subtitle="One `Email` client for both. Move from Resend to SES, and back, by flipping `sendVia`: suppressions, unsubscribes and threads come with you."
+    title="Any sign-in"
+    subtitle="Adapters for Clerk, WorkOS and Convex Auth read the caller from the sign-in token; write your own for any other provider. Each takes an `issuers` option, so several combine with `combine`."
     link="/providers/"
   >}}
   {{< hextra/feature-card
-    title="Threads, ready for tickets"
-    subtitle="A reply joins the thread of the message it answers, and `parent` names the message of yours it answers. Group mail by thread, not by sender."
-    link="/guides/support-desk/"
+    title="Invitations"
+    subtitle="`invite` returns a single-use token once and stores only its SHA-256 hash; your app sends it, with any mailer. Bind it to a verified email, to whoever holds the link, or to your own check."
+    link="/invitations/"
   >}}
   {{< hextra/feature-card
-    title="Suppression and one-click unsubscribe"
-    subtitle="Hard bounces and complaints suppress the address for later sends. RFC 8058 `List-Unsubscribe` headers with signed links, per category."
-    link="/delivery-events/"
+    title="Time-limited grants"
+    subtitle="A role in a scope for a while, with a reason and an expiry: support access and break-glass. Opening, closing, expiring and first use are audited, and each grant kind sets what the owner sees."
+    link="/grants/"
   >}}
   {{< hextra/feature-card
-    title="Tenants"
-    subtitle="One deployment can serve several customers, each with their own provider account. Suppressions, unsubscribes and threads stay inside the tenant."
-    link="/tenants/"
+    title="Audit and erasure"
+    subtitle="Every change writes one audit entry, in the same mutation. Purge old entries on your own schedule, and erase a person with `redactSubject`: a pseudonym keeps the trail's shape."
+    link="/audit-and-erasure/"
   >}}
   {{< hextra/feature-card
-    title="Delivery-event audit trail"
-    subtitle="Every webhook is verified, and sent, delivered, bounced, complained and the rest are appended to the message's event log, duplicates ignored. An optional `onEvent` hook tells your app."
-    link="/delivery-events/"
+    title="Record-level rules"
+    subtitle="&quot;Only the author edits this post&quot;: rules about rows, over convex-helpers' row-level security. Deny by default, per table and per operation."
+    link="/record-level/"
   >}}
 {{< /hextra/feature-grid >}}
 
@@ -91,26 +91,26 @@ What it does
 What you can build
 {{< /hextra/hero-section >}}
 
-<p class="ca-section-lead">Walkthroughs with type-checked code. Who may read, answer or receive what stays in your app's own tables; the component moves the mail.</p>
+<p class="ca-section-lead">Each page shows the code. The component holds roles, memberships, grants and the audit trail, and never reads your app's own tables.</p>
 
 {{< hextra/feature-grid >}}
-  {{< use-case title="Support desk" link="/guides/support-desk/" >}}
-Mail to one address becomes a ticket per thread, with a status and an assignee. The thread, not the sender, decides which ticket a message belongs to.
+  {{< use-case title="Support access and break-glass" link="/grants/" >}}
+A customer opens support access for a named member of your staff by invitation, with a reason and an expiry. Your staff tooling opens break-glass through the system path; with `afterClose` visibility, the owner sees it once it is closed.
   {{< /use-case >}}
-  {{< use-case title="Reply by email" link="/guides/reply-by-email/" >}}
-People answer your notification emails and the answer is posted as their comment, acting only when the reply answers a notification you sent to that person.
+  {{< use-case title="A staff app across customer orgs" link="/staff-reach/" >}}
+Your support staff read every org's members and projects without joining any of them. Reach is off unless a staff role declares it, permission by permission, and a change made through it is audited as staff.
   {{< /use-case >}}
-  {{< use-case title="Team inbox per tenant" link="/guides/team-inbox/" >}}
-Each tenant gets its own inbound address and its own inbox, with the tenant worked out from the recipient address.
+  {{< use-case title="Team invitations" link="/invitations/" >}}
+Invite by email, and only a signed-in caller with that verified email can accept. Or hand out a short-lived invite link, or, with a hook, let anyone with a verified email at a domain join.
   {{< /use-case >}}
-  {{< use-case title="Staff mailboxes and forwarding" link="/guides/team-inbox/#the-teams-screens" >}}
-Your staff read and answer a shared inbox in your app. Send `billing@` to whoever does billing this month, or a message to someone's own mailbox, with [Forward to a person](/guides/forward-to-a-person/).
+  {{< use-case title="Ownership transfer with step-up" link="/ownership/" >}}
+Each scope of an owned kind has exactly one owner, who can't leave or be removed. Ownership moves only by transfer to another member, and `freshWithin` refuses it unless the owner signed in or re-verified recently, where your provider supplies that time.
   {{< /use-case >}}
-  {{< use-case title="Newsletter" link="/guides/newsletter/" >}}
-People subscribe from your app and every issue goes to each subscriber on the bulk lane, with one-click unsubscribe headers per category.
+  {{< use-case title="API keys and workers" link="/machine-callers/" >}}
+Your app verifies the key, by a hash lookup, builds a caller with `verifiedCaller` and checks through `withCaller`. Keys get an issuer of your own and hold roles like any subject, issuer-locked.
   {{< /use-case >}}
-  {{< use-case title="Audit trail" link="/guides/audit-trail/" >}}
-Every message keeps its delivery events. `cleanup` frees stored bodies and keeps message rows and events; only `cleanup({ purge: true })` deletes them, on the schedule you choose.
+  {{< use-case title="Moving from Clerk to WorkOS" link="/providers/moving-between-providers/" >}}
+Key memberships by your own user id with `resolveSubject`, read both providers' tokens with `combine` during the move, then drop the old issuer. No stored row changes.
   {{< /use-case >}}
 {{< /hextra/feature-grid >}}
 
@@ -122,7 +122,7 @@ Every message keeps its delivery events. `cleanup` frees stored bodies and keeps
 Read the docs
 {{< /hextra/hero-section >}}
 
-<p>Start with <a href="/get-started/">Get started</a>: install, connect Resend or Amazon SES, and send in test mode. Then <a href="/sending/">Sending</a>, <a href="/inbound/">Inbound mail</a> and the <a href="/guides/">Guides</a>.</p>
+<p>Start with <a href="/get-started/">Get started</a>: install and mount the component, write your policy, and guard your first query. Then <a href="/scopes-and-roles/">Scopes and roles</a>, the <a href="/security/">Security model</a> and the <a href="/reference/">API reference</a>.</p>
 
 </div>
 
