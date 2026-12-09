@@ -60,7 +60,7 @@ jobs:
       - name: Build the tag production would deploy
         run: |
           tag=$(scripts/resolve-version.sh)
-          CE_REF="refs/tags/$tag" scripts/build.sh
+          CA_REF="refs/tags/$tag" scripts/build.sh
 
       - name: Check links
         run: bun scripts/check-links.ts public

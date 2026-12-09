@@ -1,7 +1,7 @@
 {
-  "name": "convex-email-site",
+  "name": "convex-access-site",
   "private": true,
-  "description": "The convex-email.dev docs site. Hugo builds the site (scripts/build.sh); bun runs the link check and its tests.",
+  "description": "The convex-access.dev docs site. Hugo builds the site (scripts/build.sh); bun runs the link check and its tests.",
   "scripts": {
     "test": "bun test",
     "check": "biome check . && bun test"

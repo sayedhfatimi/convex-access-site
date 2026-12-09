@@ -1,4 +1,4 @@
-# Builds the site from any convex-email branch or tag and uploads it as a Worker version with the
+# Builds the site from any convex-access branch or tag and uploads it as a Worker version with the
 # preview alias "docs", served at PREVIEW_URL (a workers.dev Version URL). It never runs
 # `wrangler deploy`, so the live site is untouched. `versions upload` needs the Worker to exist:
 # deploy.yml must have run once first.
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: convex-email branch or tag to build (for example docs/site-content or v0.1.8)
+        description: convex-access branch or tag to build (for example docs/site-content or v0.1.8)
         required: true
         type: string
 
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: convex-email-site-preview
+  group: convex-access-site-preview
   cancel-in-progress: false
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
       # docs-<worker name>.<account workers.dev subdomain>.workers.dev; checked against wrangler's
       # answer after the upload
-      PREVIEW_URL: https://docs-convex-email-site.sayedhfatimi.workers.dev/
+      PREVIEW_URL: https://docs-convex-access-site.sayedhfatimi.workers.dev/
       REF: ${{ inputs.ref }}
     steps:
       - name: Check out the site
@@ -63,19 +63,19 @@ jobs:
 
       # build.sh refuses anything that isn't a plain branch or tag name
       - name: Build
-        run: CE_REF="$REF" PREVIEW_BASE_URL="$PREVIEW_URL" scripts/build.sh
+        run: CA_REF="$REF" PREVIEW_BASE_URL="$PREVIEW_URL" scripts/build.sh
 
       - name: Check links
         run: bun scripts/check-links.ts public
 
-      # A ref older than convex-email 0.1.10 has no API reference: --skip-if-none passes it with
+      # A ref older than convex-access 0.1.10 has no API reference: --skip-if-none passes it with
       # one line, and the job summary says the check was skipped. CI and deploy stay strict.
       - name: Check the API reference layout
         run: |
           set -o pipefail
           bun scripts/check-reference.ts --skip-if-none public | tee "$RUNNER_TEMP/reference-layout.txt"
           if grep -qx "no reference pages: check skipped" "$RUNNER_TEMP/reference-layout.txt"; then
-            echo "- No API reference at \`$REF\` (convex-email before 0.1.10): the reference layout check was skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "- No API reference at \`$REF\` (convex-access before 0.1.10): the reference layout check was skipped." >> "$GITHUB_STEP_SUMMARY"
             echo "::notice::no API reference at this ref; the reference layout check was skipped"
           fi
 
@@ -87,7 +87,7 @@ jobs:
           SITE_SHA: ${{ github.sha }}
         run: |
           bunx wrangler versions upload --preview-alias docs \
-            --message "preview: convex-email ${REF:0:60} · site ${SITE_SHA:0:7}"
+            --message "preview: convex-access ${REF:0:60} · site ${SITE_SHA:0:7}"
           # the URLs come from wrangler's machine-readable record, never from its terminal text
           record=$(jq -c 'select(.type == "version-upload")' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n 1)
           alias_url=$(jq -r '.preview_alias_url // empty' <<<"$record")
@@ -95,10 +95,10 @@ jobs:
           version_id=$(jq -r '.version_id // empty' <<<"$record")
           commit=$(jq -r .commit data/build.json)
           {
-            echo "### Preview of convex-email \`$REF\`"
+            echo "### Preview of convex-access \`$REF\`"
             echo "- Alias: ${alias_url:-none reported}"
             echo "- This version: ${version_url:-none reported} (\`$version_id\`)"
-            echo "- convex-email commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`"
+            echo "- convex-access commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$alias_url" ]; then
             echo "::error::wrangler reported no preview alias URL (are preview_urls on, and has deploy.yml run once?)"
