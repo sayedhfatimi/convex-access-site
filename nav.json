@@ -1,53 +1,41 @@
 {
   "get-started/README.md": { "title": "Get started", "weight": 10 },
-  "get-started/resend.md": { "title": "Resend set-up", "weight": 20 },
-  "get-started/ses.md": { "title": "Amazon SES set-up", "weight": 30 },
-  "get-started/test-mode.md": { "title": "Test mode", "weight": 40 },
-  "what-your-app-writes.md": { "title": "What your app writes", "weight": 50 },
-  "mailbox.md": { "title": "Build a mailbox", "weight": 60 },
-  "sending.md": { "title": "Sending", "weight": 70 },
-  "security.md": {
-    "title": "Credentials and the security model",
-    "weight": 80
+  "get-started/policy.md": { "title": "Your policy", "weight": 20 },
+  "get-started/first-check.md": { "title": "Your first check", "weight": 30 },
+  "get-started/clerk.md": { "title": "Clerk set-up", "weight": 40 },
+  "get-started/workos.md": { "title": "WorkOS set-up", "weight": 50 },
+  "get-started/convex-auth.md": { "title": "Convex Auth set-up", "weight": 60 },
+  "get-started/write-your-own.md": {
+    "title": "Write your own adapter",
+    "weight": 70
   },
-  "tenants.md": { "title": "Tenants", "weight": 90 },
-  "delivery-events.md": { "title": "Delivery events", "weight": 100 },
-  "inbound.md": { "title": "Inbound mail", "weight": 110 },
-  "housekeeping.md": { "title": "Housekeeping", "weight": 120 },
-  "verified-live.md": { "title": "Verified live", "weight": 130 },
-  "guides/README.md": { "title": "Guides", "weight": 140 },
-  "guides/support-desk.md": { "title": "Build a support desk", "weight": 150 },
-  "guides/reply-by-email.md": { "title": "Reply by email", "weight": 160 },
-  "guides/team-inbox.md": {
-    "title": "Build a team inbox per tenant",
-    "weight": 170
-  },
-  "guides/forward-to-a-person.md": {
-    "title": "Forward to a person",
+  "scopes-and-roles.md": { "title": "Scopes and roles", "weight": 80 },
+  "ownership.md": { "title": "Ownership", "weight": 90 },
+  "invitations.md": { "title": "Invitations", "weight": 100 },
+  "grants.md": { "title": "Grants", "weight": 110 },
+  "staff-reach.md": { "title": "Staff reach", "weight": 120 },
+  "system-changes.md": { "title": "The system path", "weight": 130 },
+  "machine-callers.md": { "title": "Machine callers", "weight": 140 },
+  "audit-and-erasure.md": { "title": "Audit and erasure", "weight": 150 },
+  "record-level.md": { "title": "Record-level rules", "weight": 160 },
+  "providers/README.md": { "title": "Providers", "weight": 170 },
+  "providers/moving-between-providers.md": {
+    "title": "Moving between providers",
     "weight": 180
   },
-  "guides/newsletter.md": { "title": "Send a newsletter", "weight": 190 },
-  "guides/audit-trail.md": {
-    "title": "Keep a delivery audit trail",
-    "weight": 200
-  },
-  "providers/README.md": { "title": "Providers", "weight": 210 },
-  "providers/resend-to-ses.md": {
-    "title": "Moving from Resend to SES",
-    "weight": 220
-  },
-  "reference/README.md": { "title": "API reference", "weight": 230 },
-  "reference/email-client.md": { "title": "Email client", "weight": 240 },
-  "reference/mounting.md": { "title": "Mounting", "weight": 250 },
-  "reference/sending.md": { "title": "Sending", "weight": 260 },
-  "reference/inbound.md": { "title": "Inbound", "weight": 270 },
-  "reference/suppressions-and-unsubscribes.md": {
-    "title": "Suppressions and unsubscribes",
-    "weight": 280
-  },
-  "reference/http-handlers.md": { "title": "HTTP handlers", "weight": 290 },
-  "reference/hooks.md": { "title": "Hooks and callbacks", "weight": 300 },
-  "reference/housekeeping.md": { "title": "Housekeeping", "weight": 310 },
-  "reference/types.md": { "title": "Types and validators", "weight": 320 },
+  "security.md": { "title": "Security model", "weight": 165 },
+  "reference/README.md": { "title": "API reference", "weight": 200 },
+  "reference/access-client.md": { "title": "Access client", "weight": 210 },
+  "reference/policy.md": { "title": "Policy", "weight": 220 },
+  "reference/checks.md": { "title": "Checks", "weight": 230 },
+  "reference/members.md": { "title": "Members", "weight": 240 },
+  "reference/invitations.md": { "title": "Invitations", "weight": 250 },
+  "reference/grants.md": { "title": "Grants", "weight": 260 },
+  "reference/audit.md": { "title": "Audit", "weight": 270 },
+  "reference/system.md": { "title": "System path", "weight": 280 },
+  "reference/adapters.md": { "title": "Adapters", "weight": 290 },
+  "reference/record-level.md": { "title": "Record-level rules", "weight": 300 },
+  "reference/errors.md": { "title": "Errors", "weight": 310 },
+  "reference/mounting.md": { "title": "Mounting", "weight": 320 },
   "reference/testing.md": { "title": "Testing", "weight": 330 }
 }
