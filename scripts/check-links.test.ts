@@ -679,7 +679,7 @@ describe("reference layout", () => {
 
     // S3: no demo button or link until the demo exists, and convex-access has no guides
     const home = pub("index.html");
-    expect(home).not.toContain("demo.");
+    expect(home).not.toMatch(/demo/i);
     expect(home).not.toMatch(/href="[^"]*\/guides\//);
     expect(home).toContain(`<a href="/grants/">`);
 
@@ -1102,11 +1102,13 @@ describe("production ref", () => {
         "docs/grants.md": "# Grants\n",
       });
       branchWith(repo, "v2.0.0", { "x.txt": "x\n" });
-      const { code, site } = build({
+      const { code, out, site } = build({
         CA_REF: "refs/tags/v2.0.0",
         CA_REPO: repo,
       });
       expect(code).not.toBe(0);
+      // the fetch failed, not something later (a missing Hugo would also exit non-zero)
+      expect(out).toContain("couldn't find remote ref refs/tags/v2.0.0");
       expect(existsSync(join(site, "public"))).toBe(false);
     },
     { timeout: 60_000 },
@@ -1276,15 +1278,26 @@ describe("resolve-version", () => {
     expect(stdout).toBe("v1.2.3\n");
   });
 
-  test("exits 3 'not on npm yet' when the registry answers 404", async () => {
+  test("exits 3 'not on npm yet' when the registry answers 404 and there is no release tag", async () => {
+    const { code, stdout, stderr } = await resolveHttp(
+      404,
+      `"Not Found"`,
+      fixtureRepo({}),
+    );
+    expect(code).toBe(3);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("not on npm yet");
+  });
+
+  test("a 404 after a release (a v* tag exists) fails with 'registry', never a green skip", async () => {
     const { code, stdout, stderr } = await resolveHttp(
       404,
       `"Not Found"`,
       tagged(),
     );
-    expect(code).toBe(3);
+    expect(code).toBe(1);
     expect(stdout).toBe("");
-    expect(stderr).toContain("not on npm yet");
+    expect(stderr).toContain("registry");
   });
 
   test("exits 3 when latest is the 0.0.0-stage holding version", () => {
