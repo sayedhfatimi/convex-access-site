@@ -1,10 +1,13 @@
 # Builds the site from the convex-access tag v<npm latest> and deploys it to the Worker
-# (wrangler.jsonc). Production builds only from that tag: when npm can't be read, or the tag doesn't
-# exist, the run fails and the live site stays as it is. Started by:
+# (wrangler.jsonc). Production builds only from that tag, never from main: when npm can't be read,
+# or the tag doesn't exist, the run fails and the live site stays as it is. Started by:
 #   - schedule, every 15 minutes: deploys only when the repository variable AUTO_DEPLOY is 'true'
 #     and https://convex-access.dev/version.txt isn't already the npm version (anything else there,
-#     the demo's HTML or a 404 before cutover, means "deploy");
+#     a 404 or another page before cutover, means "deploy");
 #   - pushes to main (theme, template and script changes) and workflow_dispatch: always deploy.
+# Until convex-access is on npm (resolve-version.sh exits 3: a 404, or the 0.0.0-stage holding
+# version), a run deploys nothing and ends green, with "not on npm yet" in the job summary and a
+# warning. The first deploy is of v0.1.0.
 # Secrets: CLOUDFLARE_API_TOKEN, CF_BEACON_TOKEN. Variables: CLOUDFLARE_ACCOUNT_ID, AUTO_DEPLOY.
 # AUTO_DEPLOY stays unset until convex-access.dev serves this Worker: before that the apex never
 # returns the new version.txt, so every scheduled run would redeploy. GitHub disables scheduled
@@ -23,7 +26,8 @@ permissions:
 
 jobs:
   # Decides whether to deploy, and which tag. A scheduled run with auto-deploy off stops here,
-  # before touching npm, and says so in the job summary.
+  # before touching npm, and so does any run while convex-access is not on npm; each says so in
+  # the job summary.
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -56,11 +60,25 @@ jobs:
         with:
           persist-credentials: false
 
+      # resolve-version.sh: 0 = the tag to build; 3 = not on npm yet (skip, green); anything else
+      # (registry error, no tag) fails the run.
       - name: Resolve the npm latest tag
         id: version
         if: steps.switch.outputs.on == 'true'
         run: |
-          tag=$(scripts/resolve-version.sh)
+          set +e; tag=$(scripts/resolve-version.sh); rc=$?; set -e
+          if [ "$rc" = 3 ]; then
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Skipped: convex-access is not on npm yet"
+              echo "npm has no released \`@sayedhfatimi/convex-access\` (a 404, or the \`0.0.0-stage\` holding version), so there is no tag to build, and production never builds \`main\`."
+              echo "The first deploy comes from \`v0.1.0\` once it is npm's \`latest\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::convex-access is not on npm yet; nothing was deployed"
+            exit 0
+          fi
+          if [ "$rc" != 0 ]; then exit "$rc"; fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           echo "npm latest: $tag (the tag exists)"
@@ -70,11 +88,17 @@ jobs:
         if: steps.switch.outputs.on == 'true'
         env:
           EVENT: ${{ github.event_name }}
+          PUBLISHED: ${{ steps.version.outputs.published }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          if [ "$PUBLISHED" != true ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "convex-access is not on npm yet; nothing to deploy"
+            exit 0
+          fi
           deploy=true
           if [ "$EVENT" = schedule ]; then
-            # version.txt holds the bare version (0.1.8). A failed fetch, a 404 or someone else's
+            # version.txt holds the bare version (0.1.0). A failed fetch, a 404 or someone else's
             # page all read as "not this version", so they deploy.
             live=$(curl -fsS --max-time 20 https://convex-access.dev/version.txt 2>/dev/null | head -c 64 | tr -d '[:space:]' || true)
             if [ "$live" = "$VERSION" ]; then
