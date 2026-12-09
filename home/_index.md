@@ -36,7 +36,7 @@ bun add @sayedhfatimi/convex-access
 <div class="ca-ctas">
 
 {{< hextra/hero-button text="Get started" link="/get-started/" >}}
-{{< hextra/hero-button text="API reference" link="/reference/" >}}
+{{< hextra/hero-button text="Live demo" link="https://demo.convex-access.dev" >}}
 
 </div>
 
