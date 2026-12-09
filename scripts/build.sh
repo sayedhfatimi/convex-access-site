@@ -5,6 +5,7 @@
 #              refs/tags/v<version>  production: exactly that tag; a branch of the same name never
 #                                    wins, and a missing tag fails the build
 #              <branch or tag>       previews and local builds: fetched by name
+#              <40-character SHA>    a full commit SHA also works (GitHub serves reachable commits)
 #            The rest of the build (footer, GitHub links) sees the short name (v<version>).
 #   CA_REPO  where to clone from (default: GitHub; a local path works for local builds)
 #   HUGO     hugo binary (default: .bin/hugo, else hugo on PATH)
