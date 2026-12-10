@@ -31,6 +31,8 @@ Roles, memberships, invitations, time-limited grants and an audit trail for Conv
 bun add @sayedhfatimi/convex-access
 ```
 
+<a class="ca-npm" href="https://www.npmjs.com/package/@sayedhfatimi/convex-access"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="#cb3837" d="M0 0h16v16H0z"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg><span>@sayedhfatimi/convex-access on npm</span></a>
+
 </div>
 
 <div class="ca-ctas">
