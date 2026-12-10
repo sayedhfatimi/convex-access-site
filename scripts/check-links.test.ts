@@ -978,6 +978,56 @@ describe("pages for AI coding assistants", () => {
     },
     { timeout: 60_000 },
   );
+
+  test(
+    "every page links llms.txt and llms-full.txt (head and footer), and the sitemap lists both",
+    () => {
+      const repo = fixtureRepo({
+        "docs/grants.md": "# Grants\n\nA grant lends a role for a while.\n",
+        "docs/reference/README.md": "# API reference\n\nThe exports.\n",
+        "docs/reference/checks.md": [
+          "# Checks",
+          "",
+          "## `require`",
+          "",
+          "**Returns:** `Promise<void>`.",
+          "",
+        ].join("\n"),
+      });
+      const { code, out, site } = build({ CA_REF: "main", CA_REPO: repo });
+      expect(out).not.toContain("ERROR");
+      expect(code).toBe(0);
+      const pub = (path: string) =>
+        readFileSync(join(site, "public", path), "utf8");
+
+      // AI browsers open only addresses they have seen: the home page and a reference page carry both
+      for (const page of ["index.html", "reference/checks/index.html"]) {
+        const html = pub(page);
+        const head = html.slice(0, html.indexOf("</head>"));
+        expect(head).toContain(
+          `<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">`,
+        );
+        const footer = html.slice(html.indexOf(`<div class="ca-footer">`));
+        expect(footer).toContain("For AI assistants:");
+        expect(footer).toContain(`<a href="/llms.txt">llms.txt</a>`);
+        expect(footer).toContain(`<a href="/llms-full.txt">llms-full.txt</a>`);
+      }
+
+      const sitemap = pub("sitemap.xml");
+      expect(sitemap).toContain(
+        "<loc>https://convex-access.dev/llms.txt</loc>",
+      );
+      expect(sitemap).toContain(
+        "<loc>https://convex-access.dev/llms-full.txt</loc>",
+      );
+      // the pages Hugo lists stay listed
+      expect(sitemap).toContain(
+        "<loc>https://convex-access.dev/reference/checks/</loc>",
+      );
+      expect(sitemap).toContain("<loc>https://convex-access.dev/grants/</loc>");
+    },
+    { timeout: 60_000 },
+  );
 });
 
 describe("homepage use cases", () => {
