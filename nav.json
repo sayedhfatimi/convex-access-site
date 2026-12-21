@@ -5,6 +5,10 @@
   "get-started/clerk.md": { "title": "Clerk set-up", "weight": 40 },
   "get-started/workos.md": { "title": "WorkOS set-up", "weight": 50 },
   "get-started/convex-auth.md": { "title": "Convex Auth set-up", "weight": 60 },
+  "get-started/valeon-identity.md": {
+    "title": "Valeon Identity set-up",
+    "weight": 65
+  },
   "get-started/write-your-own.md": {
     "title": "Write your own adapter",
     "weight": 70

@@ -10,7 +10,7 @@ toc: false
 <div class="ca-hero">
 
 {{< hextra/hero-badge link="/providers/" >}}
-Adapters for Clerk, WorkOS and Convex Auth&nbsp;→
+Adapters for Clerk, WorkOS, Valeon Identity and Convex Auth&nbsp;→
 {{< /hextra/hero-badge >}}
 
 {{< hextra/hero-headline >}}
@@ -60,7 +60,7 @@ What it does
   >}}
   {{< hextra/feature-card
     title="Any sign-in"
-    subtitle="Adapters for Clerk, WorkOS and Convex Auth read the caller from the sign-in token; write your own for any other provider. Each takes an `issuers` option, so several combine with `combine`."
+    subtitle="Adapters for Clerk, WorkOS, Valeon Identity and Convex Auth read the caller from the sign-in token; write your own for any other provider. Each takes an `issuers` option, so several combine with `combine`."
     link="/providers/"
   >}}
   {{< hextra/feature-card
